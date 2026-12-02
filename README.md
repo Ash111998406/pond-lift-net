@@ -2,8 +2,6 @@
 
 A 3D browser model of an engineered pond lift net: a 12 × 12 m net on four brick pillars that one person can lift. A lever winch with twin drums lifts the far corners higher than the near ones, so the fish slide into a pocket over the basket. A 300 kg counterweight snaps the net out of the water in about 4 s, before the fish can escape.
 
-**Live page:** https://ash111998406.github.io/pond-lift-net/
-
 ## Controls (made for phones)
 
 | Button | What it does |
