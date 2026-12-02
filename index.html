@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1512">
+<meta name="description" content="3D model of a 12 x 12 m pond lift net on four brick pillars that one person can lift, with a lever winch and a snap-lift counterweight.">
+<title>Pond Lift-Net Rig</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer's working model, calm and exact
+   IDEA a pocket control pendant for the rig: two thumbs, four keys
+   PICTURE the live 3D pond, pillars, net, fish and winch, full screen
+   COLOUR pond green-olive scene, slate glass, green pull, red release, violet snap
+   TYPE Barlow Condensed (status) + Inter
+   LAYOUT phone first: status chip top-left, snap keys bottom-left, pull/release keys bottom-right; same on laptop */
+:root{color-scheme:dark;--glass:rgba(14,22,19,.72);--edge:rgba(255,255,255,.14);--ink:#eef3ef;--mute:#b3c2bb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#0e1512;color:var(--ink);font:14px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));max-width:min(380px,calc(100vw - 20px));padding:7px 11px 8px;border-radius:12px}
+#hud h1{display:none;font:700 24px/1.05 "Barlow Condensed",Inter,sans-serif;margin:0 0 4px}
+#stage{display:flex;align-items:center;gap:7px;font:600 14px/1.25 Inter,sans-serif}
+#stage i{flex:none;width:9px;height:9px;border-radius:50%;background:#7d8f87}
+.stats{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;color:var(--mute);font-size:13px}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pad{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+#padL{left:max(10px,env(safe-area-inset-left,0px))}
+#padR{right:max(10px,env(safe-area-inset-right,0px))}
+button{position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;height:42px;min-width:96px;padding:0 12px 0 9px;border-radius:21px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font:600 13px/1 Inter,sans-serif;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+button svg{flex:none;width:20px;height:20px;position:relative}
+button span{position:relative;white-space:nowrap}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#lift{border-color:#46a06c}
+#lift svg{color:#6fe39b}
+#lift.on{background:#2a7a4c}
+#lower{border-color:#b4524a}
+#lower svg{color:#ff8a7e}
+#lower.on{background:#8a352e}
+#charge,#snap{border-color:#8466bd}
+#charge svg,#snap svg{color:#c6a8ff}
+#charge.on,#snap.on{background:#5b3b8a}
+#charge .fill{position:absolute;left:0;bottom:0;height:3px;width:0;background:#c6a8ff;transition:width .2s}
+#snap.wait{opacity:.5}
+button.latched{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,255,255,.18)}}
+@media(hover:hover){button:hover{filter:brightness(1.15)}}
+@media(prefers-reduced-motion:reduce){button.latched{animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.25)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom,0px));width:max-content;max-width:min(440px,calc(100vw - 20px));padding:7px 12px;border-radius:10px;background:rgba(10,16,14,.9);border:1px solid var(--edge);font-size:13px;font-weight:500;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#err{position:fixed;inset:auto 16px 50% 16px;padding:16px;background:#3a1512;border-radius:12px;text-align:center}
+@media(min-width:760px) and (min-height:520px){#hud h1{display:block}}
+@media(min-width:760px){#hud{padding:10px 14px}.pad{bottom:calc(16px + env(safe-area-inset-bottom,0px))}#padL{left:max(16px,env(safe-area-inset-left,0px))}#padR{right:max(16px,env(safe-area-inset-right,0px))}#toast{bottom:calc(30px + env(safe-area-inset-bottom,0px))}}
+@media(max-height:460px){.pad{grid-auto-flow:column}#toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+
+<header id="hud" class="glass">
+  <h1>Pond Lift-Net Rig</h1>
+  <div id="stage"><i></i><span id="stageTxt">Net set on the bed, soaking</span></div>
+  <div class="stats"><span>Hand force <b id="force">0 kgf</b></span><span>Basket <b id="fbask">0 fish</b></span></div>
+</header>
+
+<div id="padL" class="pad" role="group" aria-label="Counterweight">
+  <button id="charge" aria-label="Snap fix: raise the counterweight"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2 5 7h3v3h4V7h3z"/><rect x="4" y="12" width="12" height="6" rx="1.5"/></svg><span>Snap fix</span><i class="fill"></i></button>
+  <button id="snap" class="wait" aria-label="Snap release: drop the counterweight"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M11.5 1 4 11h5l-1.5 8L16 8h-5z"/></svg><span>Snap release</span></button>
+</div>
+
+<div id="padR" class="pad" role="group" aria-label="Lever winch">
+  <button id="lift" aria-label="Pull: pump the lever to lift the net"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 3 3 11h4.5v6h5v-6H17z"/></svg><span>Pull</span></button>
+  <button id="lower" aria-label="Release: lower the net on the brake"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 17 3 9h4.5V3h5v6H17z"/></svg><span>Release</span></button>
+</div>
+
+<div id="toast" role="status"></div>
+
+<div id="err" hidden>3D view could not start: <span id="errMsg"></span></div>
+
+<script>addEventListener("error", function (e) { var b = document.getElementById("err"); b.hidden = false; document.getElementById("errMsg").textContent = (e.message || "script error") + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""); });</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/config.js"></script>
+<script src="js/world.js"></script>
+<script src="js/structure.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/fish.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
